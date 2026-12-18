@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ezzini-site",
+  "name": "ezzini-me",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // Only reachable on your own domain, so Cloudflare Access always sits in front of /dashboard and /api.
@@ -20,7 +20,7 @@
   "vars": {
     "GITHUB_REPO": "ezzini/ezzini.me",
     "GITHUB_BRANCH": "main",
-    "OWNER_EMAIL": "saad.ezzini@kfupm.edu.sa",
+    "OWNER_EMAIL": "saad.ezzini@gmail.com",
     "ACCESS_TEAM_DOMAIN": "YOUR-TEAM.cloudflareaccess.com",
     "ACCESS_AUD": "PASTE-THE-APPLICATION-AUDIENCE-TAG"
   }

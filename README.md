@@ -45,7 +45,7 @@ If Cloudflare says a DNS record already exists for ezzini.me (the WordPress host
 
 1. Go to **Zero Trust → Access → Applications → Add an application → Self-hosted**.
 2. Add the application domain `ezzini.me` with the path `dashboard` (this covers everything under /dashboard/). Add a second destination on `ezzini.me` with the path `api/*`.
-3. Add a policy: **Action Allow**, **Include → Emails →** `saad.ezzini@kfupm.edu.sa`. Pick a login method, either a one-time PIN by email or Google.
+3. Add a policy: **Action Allow**, **Include → Emails →** `saad.ezzini@gmail.com`. Pick a login method, either a one-time PIN by email or Google.
 4. Set the session duration, for example 1 month.
 5. From the application's **Overview** tab, copy the **Application Audience (AUD) Tag**. Find your team domain under **Settings → Custom pages**; it looks like `something.cloudflareaccess.com`.
 6. Put both values into `wrangler.jsonc` (`ACCESS_AUD`, `ACCESS_TEAM_DOMAIN`) and push.
