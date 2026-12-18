@@ -1,0 +1,12 @@
+{
+  "name": "ezzini-gym",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo 'No build step: the app in public/ is served as is'",
+    "dev": "wrangler dev",
+    "db:init": "wrangler d1 execute ezzini-gym --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
