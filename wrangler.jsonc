@@ -21,7 +21,7 @@
     "GITHUB_REPO": "ezzini/ezzini.me",
     "GITHUB_BRANCH": "main",
     "OWNER_EMAIL": "saad.ezzini@gmail.com",
-    "ACCESS_TEAM_DOMAIN": "YOUR-TEAM.cloudflareaccess.com",
-    "ACCESS_AUD": "PASTE-THE-APPLICATION-AUDIENCE-TAG"
+    "ACCESS_TEAM_DOMAIN": "lingering-shape-ace9.cloudflareaccess.com",
+    "ACCESS_AUD": "6cebf4fa35265dcfd5391e32ea20d1d2dc32a5e5810a728370d96549dae6cc1e"
   }
 }

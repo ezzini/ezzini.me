@@ -1,30 +1,46 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ezzini-gym",
-  "main": "worker/index.js",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": false,
-  "preview_urls": false,
-  "routes": [{ "pattern": "gym.ezzini.me", "custom_domain": true }],
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
-  "d1_databases": [
-    // create with: npx wrangler d1 create ezzini-gym   then paste the database_id here
-    { "binding": "DB", "database_name": "ezzini-gym", "database_id": "PASTE-D1-DATABASE-ID" }
-  ],
-  "r2_buckets": [
-    // create with: npx wrangler r2 bucket create ezzini-gym-photos
-    { "binding": "PHOTOS", "bucket_name": "ezzini-gym-photos" }
-  ],
-  "ai": { "binding": "AI" },
-  "vars": {
-    "OWNER_EMAIL": "saad.ezzini@gmail.com",
-    "ACCESS_TEAM_DOMAIN": "YOUR-TEAM.cloudflareaccess.com",
-    "ACCESS_AUD": "PASTE-THE-GYM-APPLICATION-AUDIENCE-TAG",
-    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ezzini-gym",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{
+			"pattern": "gym.ezzini.me",
+			"custom_domain": true
+		}
+	],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		// create with: npx wrangler d1 create ezzini-gym   then paste the database_id here
+		{
+			"binding": "DB",
+			"database_name": "ezzini-gym",
+			"database_id": "8bfe5386-4272-4e2a-92f6-58db7720e41c"
+		}
+	],
+	"r2_buckets": [
+		// create with: npx wrangler r2 bucket create ezzini-gym-photos
+		{
+			"binding": "PHOTOS",
+			"bucket_name": "ezzini-gym-photos"
+		}
+	],
+	"ai": {
+		"binding": "AI"
+	},
+	"vars": {
+		"OWNER_EMAIL": "saad.ezzini@gmail.com",
+		"ACCESS_TEAM_DOMAIN": "lingering-shape-ace9.cloudflareaccess.com",
+		"ACCESS_AUD": "6cebf4fa35265dcfd5391e32ea20d1d2dc32a5e5810a728370d96549dae6cc1e",
+		"AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+	}
 }
