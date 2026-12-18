@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · ezzini.me</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<aside class="side">
+  <a class="logo" href="#overview"><i>س</i><span>Dashboard<small>ezzini.me</small></span></a>
+  <nav id="menu" aria-label="Dashboard sections"></nav>
+  <div class="mode" id="mode">Checking connection…</div>
+</aside>
+<div class="main">
+  <header class="bar">
+    <button class="icon" id="toggle" aria-label="Open menu">☰</button>
+    <h1 id="title">Overview</h1>
+    <span class="dirty" id="dirty" hidden></span>
+    <a class="b ghost" href="../" target="_blank" rel="noopener">View site</a>
+    <button class="b" id="publish" disabled>Publish changes</button>
+  </header>
+  <div id="view" class="view"><p class="muted">Loading…</p></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<script src="dashboard.js"></script>
+</body>
+</html>

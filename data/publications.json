@@ -1,0 +1,391 @@
+[
+  {
+"id": "fa3d-2026",
+"year": 2026,
+"type": "journal",
+"title": "FA3D: A Fault-Aware Monitoring Framework for 3D Printing Using Vision-Language Models (VLMs)",
+"authors": "F. Alali, S. Ezzini, J. Alqudah, B. Brahmi",
+"venue": "Journal of Intelligent Manufacturing",
+"rank": "Q1",
+"topics": [
+"Robotics"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "pdf-rag-2026",
+"year": 2026,
+"type": "conference",
+"title": "Empirical Evaluation of PDF Parsing and Chunking for Financial Question Answering with RAG",
+"authors": "O. El Bachyr, Y. Song, S. Ezzini, … A. Goujon",
+"venue": "ICSE 2026, IEEE/ACM International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": true,
+"links": {}
+},
+  {
+"id": "code-changes-2026",
+"year": 2026,
+"type": "journal",
+"title": "Learning to Represent Code Changes",
+"authors": "X. Tang, H. Tian, W. Pian, S. Ezzini, A. K. Kaboré, A. Habib, … T. F. Bissyandé",
+"venue": "Empirical Software Engineering",
+"rank": "Q1",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "darijadb-2026",
+"year": 2026,
+"type": "journal",
+"title": "DarijaDB: Unlocking Text-to-SQL for Arabic Dialects",
+"authors": "S. Chafik, S. Ezzini, I. Berrada",
+"venue": "ACM Transactions on Asian and Low-Resource Language Information Processing (TALLIP)",
+"rank": "Q2",
+"topics": [
+"NLP",
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "lego-code-2026",
+"year": 2026,
+"type": "conference",
+"title": "LeGo-Code: Can Modular Curriculum Learning Advance Complex Code Generation? Insights from Text-to-SQL",
+"authors": "S. Chafik, S. Ezzini, I. Berrada",
+"venue": "EASE 2026, Evaluation and Assessment in Software Engineering",
+"rank": "CORE A",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "t2sql-data-2025",
+"year": 2025,
+"type": "journal",
+"title": "Towards Automating Domain-Specific Data Generation for Text-to-SQL: A Comprehensive Approach",
+"authors": "S. Chafik, S. Ezzini, I. Berrada",
+"venue": "ACM Transactions on Software Engineering and Methodology (TOSEM)",
+"rank": "Q1",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "silent-patches-2025",
+"year": 2025,
+"type": "journal",
+"title": "Just-in-Time Detection of Silent Security Patches",
+"authors": "X. Tang, K. Kim, S. Ezzini, Y. Song, H. Tian, J. Klein, T. F. Bissyandé",
+"venue": "ACM Transactions on Software Engineering and Methodology (TOSEM)",
+"rank": "Q1",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "synfix-2025",
+"year": 2025,
+"type": "conference",
+"title": "SynFix: Dependency-Aware Program Repair via RelationGraph Analysis",
+"authors": "X. Tang, J. Gao, J. Xu, T. Sun, Y. Song, S. Ezzini, W. C. Ouédraogo, J. Klein, T. F. Bissyandé",
+"venue": "Findings of ACL 2025, Association for Computational Linguistics",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": true,
+"links": {}
+},
+  {
+"id": "arareasoner-2025",
+"year": 2025,
+"type": "conference",
+"title": "AraReasoner: Evaluating Reasoning-Based LLMs for Arabic NLP",
+"authors": "A. Hasanaath, A. Alansari, A. Ashraf, C. Salmane, H. Luqman, S. Ezzini",
+"venue": "EMNLP 2025, Empirical Methods in Natural Language Processing",
+"rank": "CORE A*",
+"topics": [
+"NLP"
+],
+"selected": true,
+"links": {}
+},
+  {
+"id": "callnavi-2025",
+"year": 2025,
+"type": "conference",
+"title": "CallNavi: A Study and Challenge on Function Calling Routing and Invocation in Large Language Models",
+"authors": "Y. Song, C. Lothritz, X. Tang, S. Ezzini, J. Klein, T. F. Bissyandé, A. Boytsov, U. Ble, A. Goujon",
+"venue": "EASE 2025, Evaluation and Assessment in Software Engineering",
+"rank": "CORE A",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "iot-whisperer-2025",
+"year": 2025,
+"type": "conference",
+"title": "The IoT Whisperer: A Framework for Intelligent IoT Service Composition through LLMs",
+"authors": "E. Warburton, A. Elhabbash, S. Ezzini, Y. Elkhatib",
+"venue": "IEEE CLOUD 2025, International Conference on Cloud Computing",
+"rank": "CORE B",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "t2sql-fin-2024",
+"year": 2024,
+"type": "conference",
+"title": "Enhancing Text-to-SQL Translation for Financial System Design",
+"authors": "Y. Song, S. Ezzini, X. Tang, C. Lothritz, J. Klein, T. F. Bissyandé, A. Boytsov, U. Ble, A. Goujon",
+"venue": "ICSE 2024, International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "app-review-2024",
+"year": 2024,
+"type": "journal",
+"title": "App Review Driven Collaborative Bug Finding",
+"authors": "H. Tian, X. Tang, P. Kong, S. Ezzini, K. Liu, X. Xia, J. Klein, T. F. Bissyandé",
+"venue": "Empirical Software Engineering (EMSE)",
+"rank": "Q1",
+"topics": [
+"SE"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "darijabanking-2024",
+"year": 2024,
+"type": "journal",
+"title": "DarijaBanking: A New Resource for Overcoming Language Barriers in Banking Intent Detection for Moroccan Arabic Speakers",
+"authors": "A. Skiredj, F. Azhari, I. Berrada, S. Ezzini",
+"venue": "Natural Language Processing, Cambridge University Press",
+"rank": "Q1",
+"topics": [
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "qa-requirements-2023",
+"year": 2023,
+"type": "conference",
+"title": "AI-Based Question Answering Assistance for Analyzing Natural-Language Requirements",
+"authors": "S. Ezzini, S. Abualhaija, C. Arora, M. Sabetzadeh",
+"venue": "ICSE 2023, International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": true,
+"links": {}
+},
+  {
+"id": "lux-bert-2023",
+"year": 2023,
+"type": "conference",
+"title": "Comparing Pre-Training Schemes for Luxembourgish BERT Models",
+"authors": "C. Lothritz, S. Ezzini, C. Purschke, T. F. Bissyandé, J. Klein, I. Olariu, A. Boytsov, C. Lefebvre, A. Goujon",
+"venue": "KONVENS 2023, Conference on Natural Language Processing",
+"rank": "",
+"topics": [
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "letz-translate-2023",
+"year": 2023,
+"type": "conference",
+"title": "Letz Translate: Low-Resource Machine Translation for Luxembourgish",
+"authors": "Y. Song, S. Ezzini, J. Klein, T. F. Bissyandé, C. Lefebvre, A. Goujon",
+"venue": "ICNLP 2023, International Conference on Natural Language Processing",
+"rank": "",
+"topics": [
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "anonymisation-2023",
+"year": 2023,
+"type": "conference",
+"title": "Evaluating the Impact of Anonymisation on Downstream NLP Tasks",
+"authors": "C. Lothritz, B. Lebichot, K. Allix, S. Ezzini, T. F. Bissyandé, J. Klein, A. Boytsov, C. Lefebvre, A. Goujon",
+"venue": "NoDaLiDa 2023, Nordic Conference on Computational Linguistics",
+"rank": "",
+"topics": [
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "anaphora-multi-2022",
+"year": 2022,
+"type": "conference",
+"title": "Automated Handling of Anaphoric Ambiguity in Requirements: A Multi-Solution Study",
+"authors": "S. Ezzini, S. Abualhaija, C. Arora, M. Sabetzadeh",
+"venue": "ICSE 2022, International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": true,
+"links": {}
+},
+  {
+"id": "taphsir-2022",
+"year": 2022,
+"type": "conference",
+"title": "TAPHSIR: Towards Anaphoric Ambiguity Detection and Resolution in Requirements",
+"authors": "S. Ezzini, S. Abualhaija, C. Arora, M. Sabetzadeh",
+"venue": "ESEC/FSE 2022, Foundations of Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "wikidominer-2022",
+"year": 2022,
+"type": "conference",
+"title": "WikiDoMiner: Wikipedia Domain-Specific Miner",
+"authors": "S. Ezzini, S. Abualhaija, M. Sabetzadeh",
+"venue": "ESEC/FSE 2022, Foundations of Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "domain-corpora-2021",
+"year": 2021,
+"type": "conference",
+"title": "Using Domain-Specific Corpora for Improved Handling of Ambiguity in Requirements",
+"authors": "S. Ezzini, S. Abualhaija, C. Arora, M. Sabetzadeh, L. C. Briand",
+"venue": "ICSE 2021, International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "maana-2021",
+"year": 2021,
+"type": "conference",
+"title": "MAANA: An Automated Tool for Domain-Specific Handling of Ambiguity",
+"authors": "S. Ezzini, S. Abualhaija, C. Arora, M. Sabetzadeh",
+"venue": "ICSE 2021, International Conference on Software Engineering",
+"rank": "CORE A*",
+"topics": [
+"SE",
+"NLP"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "gps-sampling-2020",
+"year": 2020,
+"type": "conference",
+"title": "Energy Efficient Adaptive GPS Sampling Using Accelerometer Data",
+"authors": "S. Ezzini, I. Berrada",
+"venue": "ADHOCNETS 2020, EAI International Conference on Ad Hoc Networks",
+"rank": "",
+"topics": [
+"Mobility"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "behind-wheel-2018",
+"year": 2018,
+"type": "journal",
+"title": "Who Is Behind the Wheel? Driver Identification and Fingerprinting",
+"authors": "S. Ezzini, I. Berrada, M. Ghogho",
+"venue": "Journal of Big Data, Springer",
+"rank": "Q1",
+"topics": [
+"Mobility"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "temo-patent-2025",
+"year": 2025,
+"type": "patent",
+"title": "TEMO: An LLM-Powered Interactive Robot for Supporting Children with Autism Spectrum Disorder",
+"authors": "",
+"venue": "US patent application (filed)",
+"rank": "",
+"topics": [
+"Robotics"
+],
+"selected": false,
+"links": {}
+},
+  {
+"id": "pedestrian-patent-2017",
+"year": 2017,
+"type": "patent",
+"title": "Method for the Safety of Pedestrians Wearing Earphones",
+"authors": "",
+"venue": "Patent MA41679A1 (granted)",
+"rank": "",
+"topics": [
+"Mobility"
+],
+"selected": false,
+"links": {}
+}
+]

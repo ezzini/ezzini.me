@@ -1,0 +1,78 @@
+{
+  "profile": {
+    "name": "Saad Ezzini",
+    "prefix": "Dr.",
+    "nameAr": "",
+    "title": "Assistant Professor",
+    "affiliation": "King Fahd University of Petroleum and Minerals (KFUPM)",
+    "units": [
+      "Information and Computer Science (ICS) Department",
+      "Interdisciplinary Research Center for Intelligent Manufacturing and Robotics"
+    ],
+    "tagline": "AI for software, language and robots: large language models and agentic AI for requirements, code, Arabic NLP and assistive robotics.",
+    "photo": "img/portrait.jpg",
+    "email": "saad.ezzini@kfupm.edu.sa",
+    "phone": "+966 13 860 7840",
+    "office": "Office 324, Building 22, KFUPM Campus, Dhahran 31261, Saudi Arabia",
+    "officeHours": "By appointment. Email to book a slot.",
+    "cv": "cv.pdf",
+    "bio": [
+      "Dr. Saad Ezzini is an Assistant Professor in the ICS Department and the Interdisciplinary Research Center for Intelligent Manufacturing and Robotics at KFUPM. He received his Ph.D. in Software Engineering from the University of Luxembourg in 2022. Before joining KFUPM, he was an Assistant Professor at Lancaster University, UK.",
+      "His research lies at the intersection of Artificial Intelligence, Software Engineering and Natural Language Processing. He uses Large Language Models and agentic AI frameworks for high-impact problems, from ambiguity resolution in requirements engineering and autonomous code review to Text-to-SQL generation and embodied assistive robotics.",
+      "He has published in premier software engineering and NLP venues, including ICSE, FSE, ASE, ACL and EMNLP. He serves as Associate Editor of Natural Language Processing (Cambridge University Press), on the Advisory Board of the John Benjamins NLP book series, as a Reviewing Editor at Springer Nature, and on the program committees of leading conferences. He has organised international workshops and conferences such as WACL-4 at COLING'25, RANLP'25 and ASE'23."
+    ],
+    "links": [
+      { "label": "Google Scholar", "url": "https://scholar.google.com/citations?user=48ebm6wAAAAJ&hl=en" },
+      { "label": "GitHub", "url": "https://github.com/ezzini" },
+      { "label": "LinkedIn", "url": "https://linkedin.com/in/ezzini" },
+      { "label": "X / Twitter", "url": "https://twitter.com/EzziniSaad" }
+    ]
+  },
+  "stats": [
+    { "value": "$330K+", "label": "active research funding as PI" },
+    { "value": "10", "label": "papers at CORE A* venues (ICSE, FSE, ACL, EMNLP)" },
+    { "value": "14", "label": "shared tasks co-organised for Arabic and Arabic-script NLP" },
+    { "value": "2", "label": "patents: one granted, one US filing" }
+  ],
+  "themes": [
+    {
+      "name": "Software Engineering",
+      "glyph": "ب",
+      "items": ["Requirements engineering and ambiguity", "LLMs for code: generation, repair, review", "Text-to-SQL and data systems", "Empirical software engineering"]
+    },
+    {
+      "name": "Natural Language Processing",
+      "glyph": "ن",
+      "items": ["Arabic and Arabic-script NLP", "Low-resource languages and dialects", "Question answering and RAG", "Evaluation of reasoning LLMs"]
+    },
+    {
+      "name": "AI for Robotics",
+      "glyph": "ر",
+      "items": ["LLM-to-control pipelines", "Assistive and therapeutic robots", "Vision-language models for manufacturing", "Trustworthy physical AI"]
+    }
+  ],
+  "awards": [
+    "Young Scientist Research Excellence Award, 2026",
+    "Distinguished Reviewer, IEEE Transactions on Software Engineering",
+    "Nominated for the Excellent PhD Thesis Award, University of Luxembourg",
+    "Best Graduation Project Award (1st place), MSc in Data Science, USMBA"
+  ],
+  "openPositions": {
+    "show": true,
+    "title": "Join the group",
+    "text": "I am looking for motivated MS and PhD students and research assistants interested in LLMs for software engineering, Arabic NLP, or AI for robotics. Send your CV, transcript and a short note on the problem you want to work on."
+  },
+  "theme": {
+    "preset": "Abjad teal",
+    "deep": "#173F3D",
+    "accent": "#1C6B65",
+    "gold": "#D4AD61",
+    "highlight": "#8B3342",
+    "canvas": "#F5F7F6",
+    "ink": "#20262D",
+    "headingFont": "Source Serif 4",
+    "bodyFont": "DM Sans",
+    "showMotif": true,
+    "heroAnimation": true
+  }
+}

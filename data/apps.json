@@ -1,0 +1,10 @@
+[
+  { "name": "Website editor", "url": "#profile", "desc": "Edit profile, publications, news, team and theme", "glyph": "س", "status": "live" },
+  { "name": "Public site", "url": "../", "desc": "ezzini.me as visitors see it", "glyph": "ع", "status": "live" },
+  { "name": "Gym tracker", "url": "https://gym.ezzini.me", "desc": "Workout logging PWA for Android", "glyph": "ق", "status": "planned" },
+  { "name": "Google Scholar", "url": "https://scholar.google.com/citations?user=48ebm6wAAAAJ&hl=en", "desc": "Citations and new papers to import", "glyph": "ب", "status": "link" },
+  { "name": "GitHub repository", "url": "https://github.com/ezzini", "desc": "Source of the website", "glyph": "ك", "status": "link" },
+  { "name": "Cloudflare", "url": "https://dash.cloudflare.com", "desc": "Hosting, DNS and access control", "glyph": "ح", "status": "link" },
+  { "name": "KFUPM mail", "url": "https://outlook.office.com/mail/", "desc": "University Outlook", "glyph": "م", "status": "link" },
+  { "name": "AbjadNLP", "url": "https://abjadnlp.com", "desc": "Workshop website", "glyph": "ا", "status": "link" }
+]

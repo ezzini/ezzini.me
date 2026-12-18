@@ -1,0 +1,58 @@
+[
+  {
+    "code": "SWE 216",
+    "title": "Software Requirements Specifications",
+    "where": "KFUPM",
+    "years": "2024–present",
+    "level": "Undergraduate",
+    "note": "6 sections of about 25 students; student evaluation 8.9/10"
+  },
+  {
+    "code": "SWE 555",
+    "title": "Embedded Software Engineering",
+    "where": "KFUPM",
+    "years": "2026",
+    "level": "Professional master's",
+    "note": ""
+  },
+  {
+    "code": "ICS/SWE 419",
+    "title": "Team Design",
+    "where": "KFUPM",
+    "years": "2025",
+    "level": "Undergraduate",
+    "note": ""
+  },
+  {
+    "code": "ICS 619",
+    "title": "Visual Computing",
+    "where": "KFUPM",
+    "years": "2025",
+    "level": "Graduate",
+    "note": ""
+  },
+  {
+    "code": "SCC.111",
+    "title": "Software Development (C, C++, Java, Python)",
+    "where": "Lancaster University",
+    "years": "2023–2024",
+    "level": "Undergraduate",
+    "note": "Cohort of 450+ students; student evaluation 9.2/10"
+  },
+  {
+    "code": "",
+    "title": "RAG systems: guest lectures, tutorials and summer school sessions",
+    "where": "Various",
+    "years": "2024–2025",
+    "level": "Mixed",
+    "note": ""
+  },
+  {
+    "code": "",
+    "title": "NLP for Code: Recent Advances and Applications (invited talk)",
+    "where": "Various",
+    "years": "2023",
+    "level": "Mixed",
+    "note": ""
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "editorial": [
+    "Associate Editor, Natural Language Processing (Cambridge University Press)",
+    "Advisory Board, John Benjamins NLP book series",
+    "Reviewing Editor, Springer Nature",
+    "Distinguished Reviewer, IEEE Transactions on Software Engineering"
+  ],
+  "organisation": [
+    "General Chair, WACL-4 at COLING 2025",
+    "General Co-Chair, OSACT-7 at LREC 2026 and CLIDA 2024",
+    "PC Chair, AbjadNLP 2025 at COLING and AbjadNLP 2026 at EACL",
+    "PC Chair, NLPAICS 2024, NLPAICS 2026 and LaTeLL 2025",
+    "Sponsorship and Shared Task Chair, RANLP 2025",
+    "Proceedings Chair, ASE 2023"
+  ],
+  "sharedTasks": "AraFinNLP, M-DAIGT, AHASIS, AraGenEval, AbjadGenEval, AbjadAuthorID, AbjadStyleTransfer, AraSentEval, NakbaVirality, DialectSentEval, AraGenreEval, AlexandriaX, HalluScoring and StanceEval, at ArabicNLP 2024, RANLP 2025, ArabicNLP 2025, EACL 2026, LREC 2026 and ArabicNLP 2026.",
+  "keynotes": [
+    "RANLP 2025",
+    "NLPAICS 2026",
+    "ICAIM 2025",
+    "Tutorial at COLING 2025",
+    "NLP Day at UM6P 2024"
+  ],
+  "pc": "FSE'26, ASE'26, RE'25, RANLP'25, LREC'26, EACL'26, ICSE'24, REFSQ'24, NLPAICS'24, RE'23, ASE'23, ACL'23, AACL-IJCNLP'22, EACL'22",
+  "reviewer": "TOSEM, TSE, EMSE, JSS, Array, TALLIP, ESWA, IST, NLE/NLP; external reviewer for ICSE'22, ICSE'23, ISSTA'23, RE'22"
+}

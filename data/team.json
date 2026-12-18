@@ -1,0 +1,56 @@
+{
+  "note": "Placeholder: student list to be added.",
+  "current": [
+    {
+      "name": "Student name",
+      "role": "PhD student",
+      "topic": "Research topic",
+      "since": "2025",
+      "link": "",
+      "placeholder": true
+    },
+    {
+      "name": "Student name",
+      "role": "MS student",
+      "topic": "Research topic",
+      "since": "2025",
+      "link": "",
+      "placeholder": true
+    },
+    {
+      "name": "Student name",
+      "role": "Research assistant",
+      "topic": "Research topic",
+      "since": "2026",
+      "link": "",
+      "placeholder": true
+    }
+  ],
+  "alumni": [],
+  "collaborators": [
+    {
+      "name": "Mehrdad Sabetzadeh",
+      "org": "University of Ottawa"
+    },
+    {
+      "name": "Shiva Nejati",
+      "org": "University of Ottawa"
+    },
+    {
+      "name": "Sallam Abualhaija",
+      "org": "University of Luxembourg"
+    },
+    {
+      "name": "Jacques Klein",
+      "org": "University of Luxembourg"
+    },
+    {
+      "name": "Tegawendé F. Bissyandé",
+      "org": "University of Luxembourg"
+    },
+    {
+      "name": "Ismail Berrada",
+      "org": "Morocco"
+    }
+  ]
+}
