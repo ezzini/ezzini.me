@@ -195,8 +195,11 @@ function prsIn(w) {
 const activePlan = () => get(settings().activePlan) || all('plan')[0] || null;
 function nextDay(plan) {
   if (!plan?.days?.length) return null;
-  const last = finished().find(w => w.planId === plan.id);
-  const i = last ? plan.days.findIndex(d => d.id === last.dayId) : -1;
+  let last = finished().find(w => w.planId === plan.id), i = last ? plan.days.findIndex(d => d.id === last.dayId) : -1;
+  if (!last) { // new plan: carry on from the position reached in the plan you trained last
+    const prev = finished().find(w => w.planId && get(w.planId)); const pp = prev && get(prev.planId);
+    if (pp) i = Math.min(pp.days.findIndex(d => d.id === prev.dayId), plan.days.length - 1);
+  }
   return plan.days[(i + 1) % plan.days.length];
 }
 function startWorkout(plan, day) {
@@ -703,6 +706,27 @@ function ensureUserPlan() {
   if (!S.rec.has('w-vt-20261218')) save('workout', loggedFromPlan('w-vt-20261218', '2026-12-18', VT.days[1]));
 }
 
+
+// ---------- plan v2: hypertrophy, adjusted from the progress photo (added once) ----------
+const V2_ID = 'plan-vtaper-hyp-v2';
+const V2 = { id: V2_ID, name: 'V-Taper Hypertrophy v2',
+  notes: 'Priorities: upper chest, side delts and lat width; arms kept at a recoverable volume; short leg block for balance. Effort: stop 1-2 reps before failure, last set of each exercise 0-1 reps from failure. Progression: when every set reaches the top of the rep range, add the smallest weight step. Rest 2-3 min on presses, pulldowns and rows; 60-90 s on isolation work. Fasted days: train after iftar if possible. Deload every 6-8 weeks (half the sets, same weights). Lean bulk: small surplus, about 0.5-1 kg body weight gain per month.',
+  days: [
+    { id: 'v2-d1', name: 'Day 1 · Upper Chest & Biceps', note: 'Fasted until sunset: train after iftar if you can', items: [['incline-db', 4, '6-10'], ['incline-cable-fly', 3, '12-15'], ['bb-curl', 3, '8-12'], ['cable-lat-raise', 3, '12-20']] },
+    { id: 'v2-d2', name: 'Day 2 · Lat Width & Triceps', note: '', items: [['wide-pulldown', 4, '8-12'], ['cable-row', 3, '10-12'], ['straight-arm', 2, '12-15', 'Lat focus'], ['oh-ext', 3, '10-12'], ['cable-lat-raise', 4, '12-20']] },
+    { id: 'v2-d3', name: 'Day 3 · Football', note: 'Match day: no arm work, recover', items: [['band-pull', 2, '15', 'Warm-up'], ['football', 1, '120-180', '2 to 3 hours']] },
+    { id: 'v2-d4', name: 'Day 4 · Chest & Arms', note: 'Fasted until sunset: train after iftar if you can', items: [['db-bench', 3, '6-10'], ['incline-cable-fly', 3, '12-15'], ['preacher', 3, '10-12'], ['pushdown', 3, '10-15']] },
+    { id: 'v2-d5', name: 'Day 5 · V-Taper & Legs', note: '', items: [['pullup', 3, '6-10', 'Or single-arm pulldown'], ['chest-row', 3, '10-12'], ['cable-lat-raise', 4, '12-20'], ['oh-ext', 3, '10-12'], ['rdl', 3, '8-10'], ['leg-curl', 2, '10-15']] },
+    { id: 'v2-d6', name: 'Day 6 · Upper Chest & Arm Thickness', note: '', items: [['incline-machine', 3, '8-12'], ['dips', 3, '8-12', 'Lean forward for chest'], ['hammer-curl', 3, '10-12'], ['concentration', 2, '12-15']] },
+    { id: 'v2-d7', name: 'Day 7 · Football + Posture', note: 'Match day', items: [['band-pull', 3, '15'], ['face-pull', 2, '15', 'Light'], ['thoracic', 1, '5-10 min'], ['football', 1, '120-180', '2 to 3 hours']] }
+  ].map(d => ({ ...d, items: d.items.map(([exId, sets, reps, note]) => ({ exId, sets, reps, weight: '', rest: ['football', 'thoracic'].includes(exId) ? 0 : ['incline-db', 'db-bench', 'wide-pulldown', 'cable-row', 'pullup', 'chest-row', 'incline-machine', 'dips', 'rdl'].includes(exId) ? 150 : 75, note: note || '' })) }))
+};
+function ensureV2() {
+  if (S.rec.has(V2_ID)) return;            // already added (or deliberately deleted)
+  save('plan', JSON.parse(JSON.stringify(V2)));
+  setSettings({ activePlan: V2_ID });
+}
+
 // ---------- sample data (for exploring) ----------
 function seedSample() {
   const plan = save('plan', { name: 'Push / Pull / Legs (sample)', notes: 'Sample plan. Add 2.5 kg when every set reaches the top of the rep range.', days: [
@@ -743,7 +767,7 @@ async function boot() {
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
   try { const r = await fetch('api/me', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) { S.api = true; syncLabel('Synced', true); } } catch {}
   // add your plan once: online only after the first successful sync, so a plan you deleted is not brought back
-  if (S.api) { await sync(); if (S.synced) { ensureUserPlan(); route(); } } else { ensureUserPlan(); route(); }
+  if (S.api) { await sync(); if (S.synced) { ensureUserPlan(); ensureV2(); route(); } } else { ensureUserPlan(); ensureV2(); route(); }
   addEventListener('online', () => S.api && sync());
   setInterval(() => S.api && sync(), 60000);
 }
