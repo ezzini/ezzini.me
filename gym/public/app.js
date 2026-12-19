@@ -192,6 +192,9 @@ function prsIn(w) {
   }
   return out;
 }
+// a day may offer alternatives (e.g. with / without football): d.options = [{id, label, note, items}]
+const opts = d => d.options?.length ? d.options : [{ id: '', label: '', note: '', items: d.items || [] }];
+const dayItems = d => opts(d)[0].items;
 const activePlan = () => get(settings().activePlan) || all('plan')[0] || null;
 function nextDay(plan) {
   if (!plan?.days?.length) return null;
@@ -202,11 +205,13 @@ function nextDay(plan) {
   }
   return plan.days[(i + 1) % plan.days.length];
 }
-function startWorkout(plan, day) {
+function startWorkout(plan, day, opt) {
+  if (day?.options?.length > 1 && !opt) return chooseOption(plan, day);
+  const o = opt || (day ? opts(day)[0] : null);
   const w = {
     id: uid(), date: today(), startedAt: new Date().toISOString(), endedAt: null, planId: plan?.id || null, dayId: day?.id || null,
-    title: day ? day.name : 'Workout', notes: '',
-    entries: (day?.items || []).map(it => {
+    title: day ? (o?.label ? day.name.split(' · ')[0] + ' · ' + o.label : day.name) : 'Workout', notes: '', optId: o?.id || null,
+    entries: (o?.items || []).map(it => {
       const last = lastPerf(it.exId); const n = Math.max(1, num(it.sets) || 3);
       return { exId: it.exId, rest: it.rest || null, target: `${it.sets}×${it.reps}${it.weight ? ' @ ' + it.weight : ''}${it.note ? ' (' + it.note + ')' : ''}`,
         sets: Array.from({ length: n }, (_, i) => ({ w: last?.sets[i]?.w ?? last?.sets.at(-1)?.w ?? (it.weight || ''), r: last?.sets[i]?.r ?? String(it.reps).split(/[-–]/)[0] ?? '', done: false })) };
@@ -305,9 +310,14 @@ V.today = () => {
   if (act) box.append(h('div', { class: 'card hero' }, h('p', { class: 'muted', text: 'Workout in progress' }), h('h2', { text: act.title }), h('p', { class: 'muted', text: `Started ${new Date(act.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${act.entries.reduce((a, e) => a + doneSets(e).length, 0)} sets done` }),
     h('button', { class: 'b gold wide', onclick: () => { S.wid = act.id; location.hash = 'workout'; } }, 'Resume workout')));
   else if (day) box.append(h('div', { class: 'card hero' }, h('p', { class: 'muted', text: `Next in ${plan.name}` }), h('h2', { text: day.name }),
-    h('p', { class: 'muted', text: day.items.map(i => exById(i.exId).name).join(' · ') || 'No exercises yet' }),
-    h('div', { class: 'row' }, h('button', { class: 'b gold', style: 'flex:1', onclick: () => startWorkout(plan, day) }, `Start ${day.name}`),
-      h('button', { class: 'b ghost sm', onclick: () => chooseDay(plan) }, 'Other day'))));
+    day.note ? h('p', { class: 'muted small', text: day.note }) : null,
+    day.options?.length > 1
+      ? h('div', {}, ...day.options.map((o, k) => h('button', { class: 'b wide ' + (k ? 'ghost' : 'gold'), style: 'margin-bottom:8px;flex-direction:column;align-items:flex-start;height:auto;padding:10px 14px', onclick: () => startWorkout(plan, day, o) },
+          h('span', { text: o.label }), h('small', { style: 'font-weight:400;opacity:.8;text-align:left', text: o.items.map(i => exById(i.exId).name).join(' · ') }))),
+          h('button', { class: 'b ghost sm', onclick: () => chooseDay(plan) }, 'Other day'))
+      : h('div', {}, h('p', { class: 'muted', text: dayItems(day).map(i => exById(i.exId).name).join(' · ') || 'No exercises yet' }),
+          h('div', { class: 'row' }, h('button', { class: 'b gold', style: 'flex:1', onclick: () => startWorkout(plan, day) }, `Start ${day.name}`),
+            h('button', { class: 'b ghost sm', onclick: () => chooseDay(plan) }, 'Other day')))));
   else box.append(h('div', { class: 'card hero' }, h('h2', { text: 'Ready to train?' }), h('p', { class: 'muted', text: 'Build a plan, let the coach write one, or just log a free workout.' }),
     h('div', { class: 'row' }, h('a', { class: 'b gold', href: '#plan' }, 'Build a plan'), h('a', { class: 'b ghost', href: '#coach' }, 'Ask the coach'))));
   box.append(h('div', { class: 'kpis' },
@@ -322,8 +332,12 @@ V.today = () => {
   }
   return box;
 };
+function chooseOption(plan, day) {
+  dialog(day.name, h('div', { class: 'pick' }, day.options.map(o => h('button', { type: 'button', value: 'ok', onclick: () => startWorkout(plan, day, o) },
+    h('span', { class: 'nm' }, o.label, h('small', { text: (o.note ? o.note + ' · ' : '') + o.items.map(i => exById(i.exId).name).join(', ') }))))));
+}
 function chooseDay(plan) {
-  dialog('Choose a day', h('div', { class: 'pick' }, plan.days.map(d => h('button', { type: 'button', value: 'ok', onclick: () => startWorkout(plan, d) }, d.name, h('span', { text: `${d.items.length} exercises` })))));
+  dialog('Choose a day', h('div', { class: 'pick' }, plan.days.map(d => h('button', { type: 'button', value: 'ok', onclick: () => setTimeout(() => startWorkout(plan, d)) }, d.name, h('span', { text: d.options?.length > 1 ? `${d.options.length} options` : `${dayItems(d).length} exercises` })))));
 }
 function workoutRow(w) {
   const d = parseYmd(w.date);
@@ -420,21 +434,23 @@ V.plan = () => {
   }
   box.append(h('div', { class: 'chips', style: 'margin-bottom:12px' }, plans.map(p => h('button', { class: 'chip', 'aria-pressed': String(p.id === cur?.id), onclick: () => { setSettings({ activePlan: p.id }); route(); } }, p.name)),
     h('button', { class: 'chip', onclick: newPlan }, '+ New')));
-  box.append(h('div', { class: 'row', style: 'margin-bottom:6px' }, h('div', { style: 'flex:1' }, h('h2', { text: cur.name }), h('p', { class: 'muted small', style: 'margin:0', text: `${cur.days.length} days · ${cur.days.reduce((a, d) => a + d.items.length, 0)} exercises · ${cur.days.reduce((a, d) => a + d.items.reduce((b, i) => b + num(i.sets), 0), 0)} sets per cycle${cur.id === settings().activePlan ? ' · active' : ''}` })),
+  box.append(h('div', { class: 'row', style: 'margin-bottom:6px' }, h('div', { style: 'flex:1' }, h('h2', { text: cur.name }), h('p', { class: 'muted small', style: 'margin:0', text: `${cur.days.length} days · ${cur.days.reduce((a, d) => a + dayItems(d).length, 0)} exercises · ${cur.days.reduce((a, d) => a + dayItems(d).reduce((b, i) => b + num(i.sets), 0), 0)} sets per cycle${cur.id === settings().activePlan ? ' · active' : ''}` })),
     h('button', { class: 'b ghost sm', onclick: () => { S.plan = cur.id; location.hash = 'planedit'; } }, 'Edit')));
   if (cur.notes) box.append(h('p', { class: 'muted small', text: cur.notes }));
   if (cur.image) box.append(h('button', { class: 'card planimg', onclick: () => dialog(cur.name, h('img', { src: cur.image, alt: `Original plan: ${cur.name}`, style: 'width:100%;border-radius:12px' })) }, h('img', { src: cur.image, alt: '' }), h('span', {}, h('strong', { text: 'Original plan' }), h('small', { text: 'Tap to view the full image' }))));
   // muscle balance across the cycle
-  const sets = {}; cur.days.forEach(d => d.items.forEach(i => { const m = exById(i.exId).muscle; sets[m] = (sets[m] || 0) + num(i.sets); }));
+  const sets = {}; cur.days.forEach(d => dayItems(d).forEach(i => { const m = exById(i.exId).muscle; sets[m] = (sets[m] || 0) + num(i.sets); }));
   const maxS = Math.max(1, ...Object.values(sets));
   const nd = nextDay(cur);
   box.append(h('div', { class: 'week', style: 'margin:12px 0' }, cur.days.map(d => h('div', { class: 'card day' },
     h('div', { class: 'row' }, h('h3', { text: d.name, style: 'flex:1;margin:0' }), d.id === nd?.id ? h('span', { class: 'pr', text: 'NEXT' }) : null),
     d.note ? h('p', { class: 'small muted', style: 'margin:2px 0 4px', text: d.note }) : null,
-    ...d.items.map(i => planRow(i)),
-    d.items.length ? null : h('p', { class: 'muted small', text: 'Rest or empty day' }),
-    h('button', { class: 'b ghost sm', style: 'margin-top:10px', onclick: () => startWorkout(cur, d) }, 'Start this day')))));
-  box.append(h('div', { class: 'card' }, h('h3', { text: 'Weekly sets by muscle' }),
+    ...(d.options?.length > 1
+      ? d.options.map((o, k) => h('div', { class: 'opt' + (k ? '' : ' first') }, h('div', { class: 'row' }, h('strong', { class: 'olabel', text: o.label, style: 'flex:1' }), h('button', { class: 'b ghost sm', onclick: () => startWorkout(cur, d, o) }, 'Start')),
+          o.note ? h('p', { class: 'small muted', style: 'margin:0 0 4px', text: o.note }) : null, ...o.items.map(i => planRow(i))))
+      : [...dayItems(d).map(i => planRow(i)), dayItems(d).length ? null : h('p', { class: 'muted small', text: 'Rest or empty day' }),
+        h('button', { class: 'b ghost sm', style: 'margin-top:10px', onclick: () => startWorkout(cur, d) }, 'Start this day')])))));
+  box.append(h('div', { class: 'card' }, h('h3', { text: 'Weekly sets by muscle' }), cur.days.some(d => d.options?.length > 1) ? h('p', { class: 'small muted', style: 'margin-top:-4px', text: 'Days with options count their first option.' }) : null,
     ...Object.entries(sets).sort((a, b) => b[1] - a[1]).map(([m, n]) => h('div', { style: 'display:grid;grid-template-columns:90px 1fr 32px;gap:8px;align-items:center;margin:6px 0;font-size:14px' },
       h('span', { text: m }), h('div', { style: 'height:10px;border-radius:5px;background:var(--soft)' }, h('div', { style: `height:10px;border-radius:5px;background:var(--accent);width:${n / maxS * 100}%` })), h('b', { text: n })))));
   box.append(h('div', { class: 'row' }, h('a', { class: 'b ghost', href: '#coach', onclick: () => { S.coachMode = 'adjust'; } }, 'Adjust with AI'),
@@ -464,19 +480,27 @@ V.planedit = () => {
         h('button', { class: 'b ghost sm', 'aria-label': 'Move day up', disabled: !di, onclick: () => { [p.days[di - 1], p.days[di]] = [p.days[di], p.days[di - 1]]; persist(); draw(); } }, '↑'),
         h('button', { class: 'b danger sm', 'aria-label': 'Delete day', onclick: () => confirmBox(`Delete ${d.name}?`, 'Delete', () => { p.days.splice(di, 1); persist(); draw(); }) }, '✕')),
       h('input', { value: d.note || '', placeholder: 'Day note (e.g. fasted until sunset)', 'aria-label': 'Day note', style: 'font-size:14px;margin-bottom:4px', oninput: e => { d.note = e.target.value; persist(); } }),
-      ...d.items.map((it, ii) => h('div', { style: 'border-top:1px solid var(--line);padding:10px 0' },
-        h('div', { class: 'row' }, exThumb(exById(it.exId)), h('strong', { text: exById(it.exId).name, style: 'flex:1', role: 'button', tabindex: 0, onclick: () => showExercise(it.exId) }),
-          h('button', { class: 'b ghost sm', 'aria-label': 'Move up', disabled: !ii, onclick: () => { [d.items[ii - 1], d.items[ii]] = [d.items[ii], d.items[ii - 1]]; persist(); draw(); } }, '↑'),
-          h('button', { class: 'b danger sm', 'aria-label': 'Remove', onclick: () => { d.items.splice(ii, 1); persist(); draw(); } }, '✕')),
-        h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px' },
-          ...[['sets', 'Sets', 'numeric'], ['reps', 'Reps', 'text'], ['weight', `Weight`, 'decimal'], ['rest', 'Rest s', 'numeric']].map(([k, l, im]) =>
-            h('label', { class: 'f', style: 'margin:0' }, l, h('input', { value: it[k] ?? '', inputmode: im, oninput: e => { it[k] = e.target.value; persist(); } })))),
-        h('input', { value: it.note || '', placeholder: 'Note (e.g. light, or push-ups)', 'aria-label': 'Exercise note', style: 'margin-top:6px;font-size:14px', oninput: e => { it.note = e.target.value; persist(); } }))),
-      h('button', { class: 'b ghost sm', style: 'margin-top:8px', onclick: () => pickExercise(ex => { d.items.push({ exId: ex.id, sets: 3, reps: '8-12', weight: '', rest: 90 }); persist(); draw(); }) }, '+ Exercise'))),
+      ...(d.options?.length ? d.options.map((o, oi) => h('div', { class: 'opt' + (oi ? '' : ' first') },
+          h('div', { class: 'row' }, h('input', { value: o.label, 'aria-label': 'Option name', placeholder: 'Option name', style: 'flex:1;font-weight:600', oninput: e => { o.label = e.target.value; persist(); } }),
+            h('button', { class: 'b danger sm', 'aria-label': 'Delete option', onclick: () => confirmBox(`Delete the option “${o.label}”?`, 'Delete', () => { d.options.splice(oi, 1); if (d.options.length === 1) { d.items = d.options[0].items; delete d.options; } persist(); draw(); }) }, '✕')),
+          h('input', { value: o.note || '', placeholder: 'When to choose it', 'aria-label': 'Option note', style: 'font-size:14px;margin-top:6px', oninput: e => { o.note = e.target.value; persist(); } }),
+          ...itemsEditor(o.items)))
+        : itemsEditor(d.items = d.items || [])),
+      h('button', { class: 'b ghost sm', style: 'margin-top:8px;margin-left:6px', onclick: () => { if (!d.options?.length) d.options = [{ id: uid(), label: 'Option A', note: '', items: d.items || [] }]; d.options.push({ id: uid(), label: `Option ${String.fromCharCode(65 + d.options.length)}`, note: '', items: [] }); d.items = []; persist(); draw(); } }, '+ Alternative'))),
     h('div', { class: 'row', style: 'margin-bottom:20px' },
       h('button', { class: 'b ghost', onclick: () => { p.days.push({ id: uid(), name: `Day ${p.days.length + 1}`, items: [] }); persist(); draw(); } }, '+ Add day'),
       h('button', { class: 'b danger', onclick: () => confirmBox(`Delete the plan “${p.name}”? Logged workouts are kept.`, 'Delete plan', () => { remove(p.id); if (settings().activePlan === p.id) setSettings({ activePlan: all('plan')[0]?.id || null }); location.hash = 'plan'; }) }, 'Delete plan'),
       h('span', { class: 'sp' }), h('a', { class: 'b', href: '#plan' }, 'Done')));
+  const itemsEditor = items => [
+      ...items.map((it, ii) => h('div', { style: 'border-top:1px solid var(--line);padding:10px 0' },
+        h('div', { class: 'row' }, exThumb(exById(it.exId)), h('strong', { text: exById(it.exId).name, style: 'flex:1', role: 'button', tabindex: 0, onclick: () => showExercise(it.exId) }),
+          h('button', { class: 'b ghost sm', 'aria-label': 'Move up', disabled: !ii, onclick: () => { [items[ii - 1], items[ii]] = [items[ii], items[ii - 1]]; persist(); draw(); } }, '↑'),
+          h('button', { class: 'b danger sm', 'aria-label': 'Remove', onclick: () => { items.splice(ii, 1); persist(); draw(); } }, '✕')),
+        h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px' },
+          ...[['sets', 'Sets', 'numeric'], ['reps', 'Reps', 'text'], ['weight', `Weight`, 'decimal'], ['rest', 'Rest s', 'numeric']].map(([k, l, im]) =>
+            h('label', { class: 'f', style: 'margin:0' }, l, h('input', { value: it[k] ?? '', inputmode: im, oninput: e => { it[k] = e.target.value; persist(); } })))),
+        h('input', { value: it.note || '', placeholder: 'Note (e.g. light, or push-ups)', 'aria-label': 'Exercise note', style: 'margin-top:6px;font-size:14px', oninput: e => { it.note = e.target.value; persist(); } }))),
+      h('button', { class: 'b ghost sm', style: 'margin-top:8px', onclick: () => pickExercise(ex => { items.push({ exId: ex.id, sets: 3, reps: '8-12', weight: '', rest: 90 }); persist(); draw(); }) }, '+ Exercise')];
   draw();
   return box;
 };
@@ -617,7 +641,7 @@ function summary() {
   const bws = all('bodyweight').sort((a, b) => a.date.localeCompare(b.date)).filter(b => parseYmd(b.date) >= since);
   return [
     `Unit: ${unit()}. Today: ${today()}.`,
-    plan ? `Active plan "${plan.name}": ` + plan.days.map(d => `${d.name} = ${d.items.map(i => `${exById(i.exId).name} ${i.sets}x${i.reps}${i.weight ? '@' + i.weight : ''}`).join('; ')}`).join(' | ') + (plan.notes ? ` Notes: ${plan.notes}` : '') : 'No active plan.',
+    plan ? `Active plan "${plan.name}": ` + plan.days.map(d => `${d.name} = ${opts(d).map(o => (o.label ? `[${o.label}] ` : '') + o.items.map(i => `${exById(i.exId).name} ${i.sets}x${i.reps}${i.weight ? '@' + i.weight : ''}`).join('; ')).join(' OR ')}`).join(' | ') + (plan.notes ? ` Notes: ${plan.notes}` : '') : 'No active plan.',
     `Workouts in last 8 weeks: ${recent.length} (${round(recent.length / 8)} per week).`,
     lifts.length ? 'Lifts:\n' + lifts.join('\n') : 'No lifts logged recently.',
     bws.length ? `Body weight: ${bws[0].kg} on ${bws[0].date} → ${bws.at(-1).kg} on ${bws.at(-1).date}.` : 'No body weight logged.',
@@ -632,7 +656,7 @@ async function askAI(task, prompt) {
 }
 function planFromAI(j) {
   return { name: j.name || 'AI plan', notes: j.notes || '', ai: true,
-    days: (j.days || []).map(d => ({ id: uid(), name: d.name || 'Day', items: (d.items || d.exercises || []).map(i => ({ exId: exByName(i.exercise || i.name || 'Exercise').id, sets: i.sets || 3, reps: String(i.reps || '8-12'), weight: i.weight ? String(i.weight) : '', rest: i.rest || 90 })) })) };
+    days: (j.days || []).map(d => ({ id: uid(), name: d.name || 'Day', note: d.note || '', items: (d.items || d.exercises || []).map(i => ({ exId: exByName(i.exercise || i.name || 'Exercise').id, sets: i.sets || 3, reps: String(i.reps || '8-12'), weight: i.weight ? String(i.weight) : '', rest: i.rest || 90 })) })) };
 }
 V.coach = () => {
   const box = h('div', {});
@@ -674,7 +698,7 @@ V.coach = () => {
 };
 function planPreview(p) {
   return h('div', { style: 'margin-top:10px;white-space:normal' }, h('div', { class: 'week' }, p.days.map(d => h('div', { class: 'card day', style: 'margin:0' }, h('h3', { text: d.name }),
-    ...d.items.map(i => planRow(i))))),
+    ...dayItems(d).map(i => planRow(i))))),
     h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'b gold sm', onclick: e => { const saved = save('plan', JSON.parse(JSON.stringify(p))); setSettings({ activePlan: saved.id }); e.target.disabled = true; e.target.textContent = 'Saved as active plan'; toast('Plan saved'); } }, 'Use this plan'),
       h('button', { class: 'b ghost sm', onclick: e => { save('plan', JSON.parse(JSON.stringify(p))); e.target.disabled = true; e.target.textContent = 'Saved'; } }, 'Save without activating')));
 }
@@ -707,24 +731,59 @@ function ensureUserPlan() {
 }
 
 
+// turn compact [exId, sets, reps, note] rows into plan items (also inside day options)
+const HEAVY = ['incline-db', 'db-bench', 'wide-pulldown', 'cable-row', 'pullup', 'chest-row', 'incline-machine', 'dips', 'rdl', 'leg-press', 'bulgarian', 'inverted-row', 'decline-pushup'];
+const mkItems = rows => rows.map(([exId, sets, reps, note]) => ({ exId, sets, reps, weight: '', rest: ['football', 'thoracic', 'bike', 'treadmill', 'jump-rope'].includes(exId) ? 0 : HEAVY.includes(exId) ? 150 : 75, note: note || '' }));
+const mkDay = d => d.options ? { ...d, items: [], options: d.options.map(o => ({ ...o, items: mkItems(o.items) })) } : { ...d, items: mkItems(d.items) };
 // ---------- plan v2: hypertrophy, adjusted from the progress photo (added once) ----------
 const V2_ID = 'plan-vtaper-hyp-v2';
-const V2 = { id: V2_ID, name: 'V-Taper Hypertrophy v2',
+const V2 = { id: V2_ID, rev: 2, name: 'V-Taper Hypertrophy v2',
   notes: 'Priorities: upper chest, side delts and lat width; arms kept at a recoverable volume; short leg block for balance. Effort: stop 1-2 reps before failure, last set of each exercise 0-1 reps from failure. Progression: when every set reaches the top of the rep range, add the smallest weight step. Rest 2-3 min on presses, pulldowns and rows; 60-90 s on isolation work. Fasted days: train after iftar if possible. Deload every 6-8 weeks (half the sets, same weights). Lean bulk: small surplus, about 0.5-1 kg body weight gain per month.',
   days: [
     { id: 'v2-d1', name: 'Day 1 · Upper Chest & Biceps', note: 'Fasted until sunset: train after iftar if you can', items: [['incline-db', 4, '6-10'], ['incline-cable-fly', 3, '12-15'], ['bb-curl', 3, '8-12'], ['cable-lat-raise', 3, '12-20']] },
     { id: 'v2-d2', name: 'Day 2 · Lat Width & Triceps', note: '', items: [['wide-pulldown', 4, '8-12'], ['cable-row', 3, '10-12'], ['straight-arm', 2, '12-15', 'Lat focus'], ['oh-ext', 3, '10-12'], ['cable-lat-raise', 4, '12-20']] },
-    { id: 'v2-d3', name: 'Day 3 · Football', note: 'Match day: no arm work, recover', items: [['band-pull', 2, '15', 'Warm-up'], ['football', 1, '120-180', '2 to 3 hours']] },
+    { id: 'v2-d3', name: 'Day 3 · Match Day or Extra Session', note: 'Pick on the day', options: [
+      { id: 'v2-d3-fb', label: 'With football', note: '2 to 3 hours of football is enough: no extra lifting', items: [['band-pull', 2, '15', 'Warm-up'], ['football', 1, '120-180', '2 to 3 hours']] },
+      { id: 'v2-d3-no', label: 'No football: pump + legs', note: 'About 50 minutes', items: [['cable-lat-raise', 3, '15-20'], ['straight-arm', 2, '12-15'], ['incline-cable-fly', 2, '15'], ['leg-press', 3, '10-12'], ['calf-raise', 3, '12-15'], ['bike', 1, '20', 'Minutes: 30 s hard, 90 s easy']] }] },
     { id: 'v2-d4', name: 'Day 4 · Chest & Arms', note: 'Fasted until sunset: train after iftar if you can', items: [['db-bench', 3, '6-10'], ['incline-cable-fly', 3, '12-15'], ['preacher', 3, '10-12'], ['pushdown', 3, '10-15']] },
     { id: 'v2-d5', name: 'Day 5 · V-Taper & Legs', note: '', items: [['pullup', 3, '6-10', 'Or single-arm pulldown'], ['chest-row', 3, '10-12'], ['cable-lat-raise', 4, '12-20'], ['oh-ext', 3, '10-12'], ['rdl', 3, '8-10'], ['leg-curl', 2, '10-15']] },
     { id: 'v2-d6', name: 'Day 6 · Upper Chest & Arm Thickness', note: '', items: [['incline-machine', 3, '8-12'], ['dips', 3, '8-12', 'Lean forward for chest'], ['hammer-curl', 3, '10-12'], ['concentration', 2, '12-15']] },
-    { id: 'v2-d7', name: 'Day 7 · Football + Posture', note: 'Match day', items: [['band-pull', 3, '15'], ['face-pull', 2, '15', 'Light'], ['thoracic', 1, '5-10 min'], ['football', 1, '120-180', '2 to 3 hours']] }
-  ].map(d => ({ ...d, items: d.items.map(([exId, sets, reps, note]) => ({ exId, sets, reps, weight: '', rest: ['football', 'thoracic'].includes(exId) ? 0 : ['incline-db', 'db-bench', 'wide-pulldown', 'cable-row', 'pullup', 'chest-row', 'incline-machine', 'dips', 'rdl'].includes(exId) ? 150 : 75, note: note || '' })) }))
+    { id: 'v2-d7', name: 'Day 7 · Match Day or Posture & Legs', note: 'Pick on the day', options: [
+      { id: 'v2-d7-fb', label: 'With football', note: 'Posture warm-up, then play', items: [['band-pull', 3, '15'], ['face-pull', 2, '15', 'Light'], ['thoracic', 1, '5-10 min'], ['football', 1, '120-180', '2 to 3 hours']] },
+      { id: 'v2-d7-no', label: 'No football: posture, legs + core', note: 'About 55 minutes', items: [['face-pull', 3, '15'], ['band-pull', 2, '15'], ['bulgarian', 3, '8-12', 'Per leg'], ['leg-ext', 2, '12-15'], ['hanging-raise', 3, '10-15'], ['treadmill', 1, '20-30', 'Minutes, incline walk']] }] }
+  ].map(mkDay)
 };
 function ensureV2() {
-  if (S.rec.has(V2_ID)) return;            // already added (or deliberately deleted)
-  save('plan', JSON.parse(JSON.stringify(V2)));
-  setSettings({ activePlan: V2_ID });
+  const r = S.rec.get(V2_ID);
+  if (!r) { save('plan', JSON.parse(JSON.stringify(V2))); setSettings({ activePlan: V2_ID }); return; }
+  if (r.del || (r.d.rev || 1) >= V2.rev) return;   // deleted on purpose, or already up to date
+  // upgrade an earlier copy: swap in the match days with football / no-football options, keep everything else as edited
+  const p = r.d; p.rev = V2.rev;
+  for (const id of ['v2-d3', 'v2-d7']) { const i = p.days.findIndex(d => d.id === id), nd = V2.days.find(d => d.id === id); if (i >= 0) p.days[i] = JSON.parse(JSON.stringify(nd)); }
+  save('plan', p);
+}
+
+// ---------- travel plan: no gym, same 7-day layout so fasting days and the cycle line up ----------
+const TR_ID = 'plan-travel-home';
+const TR = { id: TR_ID, rev: 1, name: 'Travel · No Gym',
+  notes: 'Same 7-day layout as your gym plan, so you can switch to it on the road and switch back without losing your place. Equipment: bodyweight, a chair or bed, a sturdy table, and ideally one long resistance band (about 100 g in a bag); a loaded backpack works as weight. Hypertrophy without weights: take every set close to failure, lower in 3 seconds, pause 1 second at the stretch. When you pass the top of a rep range, make it harder: feet higher, backpack on, slower tempo, or one arm/leg at a time. Rest 60-90 s.',
+  days: [
+    { id: 'tr-d1', name: 'Day 1 · Upper Chest & Biceps', note: 'Fasted until sunset: train after iftar if you can', items: [['decline-pushup', 4, '8-20', 'Feet on a chair; slow 3 s down'], ['band-fly', 3, '15-20'], ['band-curl', 4, '12-20', 'Or backpack curl'], ['band-lat-raise', 3, '15-25']] },
+    { id: 'tr-d2', name: 'Day 2 · Back & Triceps', note: '', items: [['inverted-row', 4, '8-15', 'Under a sturdy table or low bar'], ['band-row', 3, '12-20'], ['close-pushup', 3, '8-20'], ['band-oh-tri', 3, '12-20'], ['band-lat-raise', 3, '15-25']] },
+    { id: 'tr-d3', name: 'Day 3 · Match Day or Legs & Conditioning', note: 'Pick on the day', options: [
+      { id: 'tr-d3-fb', label: 'With football', note: 'If you find a game', items: [['band-pull', 2, '15', 'Warm-up'], ['football', 1, '90-180']] },
+      { id: 'tr-d3-no', label: 'No football: legs + conditioning', note: 'About 40 minutes', items: [['bulgarian', 3, '10-15', 'Per leg, bodyweight or backpack'], ['glute-bridge', 3, '12-15', 'Per leg'], ['bw-lunge', 2, '20', 'Steps'], ['burpees', 3, '10'], ['jump-rope', 1, '10', 'Minutes; or 3 x 30 s mountain climbers']] }] },
+    { id: 'tr-d4', name: 'Day 4 · Chest & Arms', note: 'Fasted until sunset: train after iftar if you can', items: [['pushup', 4, '10-25', 'Slow 3 s down, pause at the bottom'], ['pike-pushup', 3, '6-12'], ['band-curl', 3, '12-20'], ['chair-dips', 3, '10-20']] },
+    { id: 'tr-d5', name: 'Day 5 · V-Taper & Legs', note: '', items: [['pullup', 3, '5-12', 'Door-frame bar or playground; else inverted rows'], ['band-row', 3, '15-20', 'One arm at a time'], ['band-lat-raise', 4, '15-25'], ['band-oh-tri', 3, '12-20'], ['bulgarian', 3, '10-15', 'Per leg'], ['glute-bridge', 2, '15', 'Per leg']] },
+    { id: 'tr-d6', name: 'Day 6 · Upper Chest & Arm Thickness', note: '', items: [['decline-pushup', 3, '8-20'], ['chair-dips', 3, '10-20', 'Lean forward for chest'], ['band-curl', 3, '12-20', 'Hammer grip'], ['band-rear-fly', 3, '15-20']] },
+    { id: 'tr-d7', name: 'Day 7 · Match Day or Posture & Core', note: 'Pick on the day', options: [
+      { id: 'tr-d7-fb', label: 'With football', note: 'Posture warm-up, then play', items: [['band-pull', 3, '15'], ['thoracic', 1, '5-10 min'], ['football', 1, '90-180']] },
+      { id: 'tr-d7-no', label: 'No football: posture + core', note: 'About 35 minutes', items: [['band-rear-fly', 3, '15-20'], ['superman', 3, '12-15'], ['side-plank', 3, '30-45', 'Seconds per side'], ['plank', 3, '45', 'Seconds'], ['bw-lunge', 3, '20', 'Steps'], ['jump-rope', 1, '15', 'Minutes']] }] }
+  ].map(mkDay)
+};
+function ensureTravel() {
+  if (S.rec.has(TR_ID)) return;            // added once; not made active, switch to it when you travel
+  save('plan', JSON.parse(JSON.stringify(TR)));
 }
 
 // ---------- sample data (for exploring) ----------
@@ -767,7 +826,7 @@ async function boot() {
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
   try { const r = await fetch('api/me', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) { S.api = true; syncLabel('Synced', true); } } catch {}
   // add your plan once: online only after the first successful sync, so a plan you deleted is not brought back
-  if (S.api) { await sync(); if (S.synced) { ensureUserPlan(); ensureV2(); route(); } } else { ensureUserPlan(); ensureV2(); route(); }
+  if (S.api) { await sync(); if (S.synced) { ensureUserPlan(); ensureV2(); ensureTravel(); route(); } } else { ensureUserPlan(); ensureV2(); ensureTravel(); route(); }
   addEventListener('online', () => S.api && sync());
   setInterval(() => S.api && sync(), 60000);
 }

@@ -119,3 +119,5 @@ dialog::backdrop{background:rgb(5 15 15 / .55)}
 .planimg img{width:64px;height:84px;object-fit:cover;border-radius:8px}
 .planimg span{display:flex;flex-direction:column}.planimg small{color:var(--muted)}
 .ex .nm{color:var(--ink);white-space:normal}
+.opt{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.opt .olabel{color:var(--link)}
