@@ -737,29 +737,34 @@ const mkItems = rows => rows.map(([exId, sets, reps, note]) => ({ exId, sets, re
 const mkDay = d => d.options ? { ...d, items: [], options: d.options.map(o => ({ ...o, items: mkItems(o.items) })) } : { ...d, items: mkItems(d.items) };
 // ---------- plan v2: hypertrophy, adjusted from the progress photo (added once) ----------
 const V2_ID = 'plan-vtaper-hyp-v2';
-const V2 = { id: V2_ID, rev: 2, name: 'V-Taper Hypertrophy v2',
-  notes: 'Priorities: upper chest, side delts and lat width; arms kept at a recoverable volume; short leg block for balance. Effort: stop 1-2 reps before failure, last set of each exercise 0-1 reps from failure. Progression: when every set reaches the top of the rep range, add the smallest weight step. Rest 2-3 min on presses, pulldowns and rows; 60-90 s on isolation work. Fasted days: train after iftar if possible. Deload every 6-8 weeks (half the sets, same weights). Lean bulk: small surplus, about 0.5-1 kg body weight gain per month.',
+const V2 = { id: V2_ID, rev: 3, name: 'V-Taper Hypertrophy v2',
+  notes: 'Upper body only (no direct leg training; football covers the legs). Priorities: upper chest, side delts and lat width; arms kept at a recoverable volume. Effort: stop 1-2 reps before failure, last set of each exercise 0-1 reps from failure. Progression: when every set reaches the top of the rep range, add the smallest weight step. Rest 2-3 min on presses, pulldowns and rows; 60-90 s on isolation work. Fasted days: train after iftar if possible. Deload every 6-8 weeks (half the sets, same weights). Lean bulk: small surplus, about 0.5-1 kg body weight gain per month.',
   days: [
     { id: 'v2-d1', name: 'Day 1 · Upper Chest & Biceps', note: 'Fasted until sunset: train after iftar if you can', items: [['incline-db', 4, '6-10'], ['incline-cable-fly', 3, '12-15'], ['bb-curl', 3, '8-12'], ['cable-lat-raise', 3, '12-20']] },
     { id: 'v2-d2', name: 'Day 2 · Lat Width & Triceps', note: '', items: [['wide-pulldown', 4, '8-12'], ['cable-row', 3, '10-12'], ['straight-arm', 2, '12-15', 'Lat focus'], ['oh-ext', 3, '10-12'], ['cable-lat-raise', 4, '12-20']] },
     { id: 'v2-d3', name: 'Day 3 · Match Day or Extra Session', note: 'Pick on the day', options: [
       { id: 'v2-d3-fb', label: 'With football', note: '2 to 3 hours of football is enough: no extra lifting', items: [['band-pull', 2, '15', 'Warm-up'], ['football', 1, '120-180', '2 to 3 hours']] },
-      { id: 'v2-d3-no', label: 'No football: pump + legs', note: 'About 50 minutes', items: [['cable-lat-raise', 3, '15-20'], ['straight-arm', 2, '12-15'], ['incline-cable-fly', 2, '15'], ['leg-press', 3, '10-12'], ['calf-raise', 3, '12-15'], ['bike', 1, '20', 'Minutes: 30 s hard, 90 s easy']] }] },
+      { id: 'v2-d3-no', label: 'No football: upper pump', note: 'About 45 minutes', items: [['cable-lat-raise', 3, '15-20'], ['straight-arm', 2, '12-15'], ['incline-cable-fly', 2, '15'], ['rear-delt', 3, '15-20'], ['bike', 1, '20', 'Optional cardio, minutes']] }] },
     { id: 'v2-d4', name: 'Day 4 · Chest & Arms', note: 'Fasted until sunset: train after iftar if you can', items: [['db-bench', 3, '6-10'], ['incline-cable-fly', 3, '12-15'], ['preacher', 3, '10-12'], ['pushdown', 3, '10-15']] },
-    { id: 'v2-d5', name: 'Day 5 · V-Taper & Legs', note: '', items: [['pullup', 3, '6-10', 'Or single-arm pulldown'], ['chest-row', 3, '10-12'], ['cable-lat-raise', 4, '12-20'], ['oh-ext', 3, '10-12'], ['rdl', 3, '8-10'], ['leg-curl', 2, '10-15']] },
+    { id: 'v2-d5', name: 'Day 5 · V-Taper', note: '', items: [['pullup', 3, '6-10', 'Or single-arm pulldown'], ['chest-row', 3, '10-12'], ['cable-lat-raise', 4, '12-20'], ['oh-ext', 3, '10-12']] },
     { id: 'v2-d6', name: 'Day 6 · Upper Chest & Arm Thickness', note: '', items: [['incline-machine', 3, '8-12'], ['dips', 3, '8-12', 'Lean forward for chest'], ['hammer-curl', 3, '10-12'], ['concentration', 2, '12-15']] },
-    { id: 'v2-d7', name: 'Day 7 · Match Day or Posture & Legs', note: 'Pick on the day', options: [
+    { id: 'v2-d7', name: 'Day 7 · Match Day or Posture & Core', note: 'Pick on the day', options: [
       { id: 'v2-d7-fb', label: 'With football', note: 'Posture warm-up, then play', items: [['band-pull', 3, '15'], ['face-pull', 2, '15', 'Light'], ['thoracic', 1, '5-10 min'], ['football', 1, '120-180', '2 to 3 hours']] },
-      { id: 'v2-d7-no', label: 'No football: posture, legs + core', note: 'About 55 minutes', items: [['face-pull', 3, '15'], ['band-pull', 2, '15'], ['bulgarian', 3, '8-12', 'Per leg'], ['leg-ext', 2, '12-15'], ['hanging-raise', 3, '10-15'], ['treadmill', 1, '20-30', 'Minutes, incline walk']] }] }
+      { id: 'v2-d7-no', label: 'No football: posture + core', note: 'About 40 minutes', items: [['face-pull', 3, '15'], ['band-pull', 2, '15'], ['thoracic', 1, '5-10 min'], ['hanging-raise', 3, '10-15'], ['plank', 3, '45', 'Seconds'], ['treadmill', 1, '20', 'Optional cardio, minutes']] }] }
   ].map(mkDay)
 };
 function ensureV2() {
   const r = S.rec.get(V2_ID);
   if (!r) { save('plan', JSON.parse(JSON.stringify(V2))); setSettings({ activePlan: V2_ID }); return; }
   if (r.del || (r.d.rev || 1) >= V2.rev) return;   // deleted on purpose, or already up to date
-  // upgrade an earlier copy: swap in the match days with football / no-football options, keep everything else as edited
-  const p = r.d; p.rev = V2.rev;
-  for (const id of ['v2-d3', 'v2-d7']) { const i = p.days.findIndex(d => d.id === id), nd = V2.days.find(d => d.id === id); if (i >= 0) p.days[i] = JSON.parse(JSON.stringify(nd)); }
+  const p = r.d, from = p.rev || 1;
+  if (from < 3) { // upper body only now: these days are replaced; elsewhere only leg exercises are removed, your other edits stay
+    for (const id of ['v2-d3', 'v2-d5', 'v2-d7']) { const i = p.days.findIndex(d => d.id === id), nd = V2.days.find(d => d.id === id); if (i >= 0) p.days[i] = JSON.parse(JSON.stringify(nd)); }
+    const leg = it => ['Legs', 'Glutes', 'Calves'].includes(exById(it.exId).muscle);
+    for (const d of p.days) { d.items = (d.items || []).filter(it => !leg(it)); (d.options || []).forEach(o => { o.items = o.items.filter(it => !leg(it)); }); }
+    p.notes = V2.notes;
+  }
+  p.rev = V2.rev;
   save('plan', p);
 }
 
