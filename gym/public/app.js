@@ -42,7 +42,7 @@ function dialog(title, body, actions) {
 const confirmBox = (msg, label, yes) => dialog('Please confirm', h('p', { text: msg }), [h('button', { class: 'b ghost', value: 'no' }, 'Cancel'), h('button', { class: 'b danger', value: 'y', onclick: yes }, label)]);
 
 // ---------- storage: IndexedDB with in-memory fallback ----------
-const S = { rec: new Map(), blobs: new Map(), api: false, syncing: false, plan: null, tab: 'overview', exSel: null, coach: [], photoSel: [], wid: null };
+const S = { synced: false, rec: new Map(), blobs: new Map(), api: false, syncing: false, plan: null, tab: 'overview', exSel: null, coach: [], photoSel: [], wid: null };
 let idb = null;
 function openDb() {
   return new Promise(res => {
@@ -84,7 +84,43 @@ async function getBlob(id) {
 const settings = () => get('settings') || { id: 'settings', unit: 'kg', rest: 90, activePlan: null };
 const setSettings = p => save('settings', { ...settings(), ...p });
 const unit = () => settings().unit;
-const exercises = () => [...window.EXERCISES, ...all('exercise')];
+const exercises = () => { const saved = new Map(all('exercise').map(e => [e.id, e])); return [...window.EXERCISES.map(e => saved.has(e.id) ? { ...e, ...saved.get(e.id) } : e), ...[...saved.values()].filter(e => !window.EXERCISES.some(b => b.id === e.id))]; };
+// small picture for an exercise: your own photo, the start-position photo, a drawn icon, or the muscle initial
+function exThumb(ex, big) {
+  const cls = 'thumb' + (big ? ' big' : '');
+  if (ex.customImg) return h('img', { class: cls, src: ex.customImg, alt: '', loading: 'lazy' });
+  if (ex.img) return h('img', { class: cls, src: ex.img + '0.jpg', alt: '', loading: 'lazy' });
+  const s = h('span', { class: cls + ' ico', 'aria-hidden': 'true' });
+  if (ex.icon) s.innerHTML = ex.icon; else s.textContent = (ex.muscle || '?')[0];
+  return s;
+}
+function showExercise(id) {
+  const ex = exById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pic;
+  if (ex.customImg) pic = h('img', { class: 'demo', src: ex.customImg, alt: ex.name });
+  else if (ex.img && reduce) pic = h('div', { class: 'demo2' }, h('img', { src: ex.img + '0.jpg', alt: 'Start position' }), h('img', { src: ex.img + '1.jpg', alt: 'End position' }));
+  else if (ex.img) {
+    pic = h('img', { class: 'demo', src: ex.img + '0.jpg', alt: `${ex.name}, start and end positions alternating` });
+    let k = 0; const t = setInterval(() => { if (!pic.isConnected) return clearInterval(t); k = 1 - k; pic.src = ex.img + k + '.jpg'; }, 1000);
+  } else { pic = h('div', { class: 'demo ico' }); if (ex.icon) pic.innerHTML = ex.icon; else pic.textContent = ex.muscle?.[0] || '?'; }
+  const fileIn = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const img = await createImageBitmap(f); const sc = Math.min(1, 480 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      save('exercise', { ...(get(ex.id) || { id: ex.id, name: ex.name, muscle: ex.muscle, equipment: ex.equipment, custom: !window.EXERCISES.some(b => b.id === ex.id) }), customImg: c.toDataURL('image/jpeg', .8) });
+      $('#dlg').close(); showExercise(ex.id); toast('Image saved'); } catch { toast('Could not read that image'); }
+  } });
+  const hs = exHistory(id);
+  dialog(ex.name, h('div', {}, pic,
+    h('p', { class: 'small muted', style: 'margin-top:8px', text: [ex.muscle, ex.equipment, (ex.targets || []).join(', ')].filter(Boolean).join(' · ') }),
+    ex.how?.length ? h('ol', { class: 'how' }, ex.how.map(t => h('li', { text: t }))) : h('p', { class: 'muted small', text: 'No instructions for this exercise. Add your own photo or video still below.' }),
+    hs.some(x => x.top > 0) ? h('p', { class: 'small' }, h('strong', { text: 'Your best: ' }), `${fmtW(Math.max(...hs.map(x => x.top)))} heaviest, ${fmtW(Math.max(...hs.map(x => x.e1)))} est. 1RM over ${hs.length} sessions`) : null,
+    fileIn),
+    [ex.customImg ? h('button', { class: 'b danger sm', value: 'r', onclick: () => { const o = get(ex.id); if (o) { delete o.customImg; save('exercise', o); } } }, 'Remove my image') : null,
+      h('button', { class: 'b ghost sm', type: 'button', onclick: () => fileIn.click() }, ex.customImg ? 'Change image' : 'Use my own image'),
+      hs.length ? h('button', { class: 'b ghost sm', value: 'p', onclick: () => { S.tab = 'exercises'; S.exSel = id; location.hash = 'history'; } }, 'Progress') : null,
+      h('button', { class: 'b sm', value: 'ok' }, 'Done')].filter(Boolean));
+}
 const exById = id => exercises().find(e => e.id === id) || { id, name: id, muscle: 'Other', equipment: '' };
 function exByName(name) {
   const n = name.toLowerCase().replace(/[^a-z]/g, '');
@@ -120,7 +156,7 @@ async function sync() {
       if (!cur || r.u > cur.u) { const n = { ...r, dirty: false }; S.rec.set(n.id, n); tx('rec', 'readwrite', s => s.put(n)); pulled++; }
     }
     try { localStorage.setItem('gym:since', String(out.now)); } catch {}
-    syncLabel('Synced', true);
+    syncLabel('Synced', true); S.synced = true;
     if (pulled && !document.activeElement?.matches('input,textarea')) route();
   } catch { syncLabel('Offline'); }
   S.syncing = false;
@@ -169,7 +205,7 @@ function startWorkout(plan, day) {
     title: day ? day.name : 'Workout', notes: '',
     entries: (day?.items || []).map(it => {
       const last = lastPerf(it.exId); const n = Math.max(1, num(it.sets) || 3);
-      return { exId: it.exId, rest: it.rest || null, target: `${it.sets}×${it.reps}${it.weight ? ' @ ' + it.weight : ''}`,
+      return { exId: it.exId, rest: it.rest || null, target: `${it.sets}×${it.reps}${it.weight ? ' @ ' + it.weight : ''}${it.note ? ' (' + it.note + ')' : ''}`,
         sets: Array.from({ length: n }, (_, i) => ({ w: last?.sets[i]?.w ?? last?.sets.at(-1)?.w ?? (it.weight || ''), r: last?.sets[i]?.r ?? String(it.reps).split(/[-–]/)[0] ?? '', done: false })) };
     })
   };
@@ -241,7 +277,7 @@ function pickExercise(onPick) {
     chips.replaceChildren(...groups.map(g => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(g === grp), onclick: () => { grp = g; draw(); } }, g)));
     const ql = q.toLowerCase();
     const items = exercises().filter(e => (grp === 'All' || e.muscle === grp) && (!ql || e.name.toLowerCase().includes(ql)));
-    list.replaceChildren(...items.map(e => h('button', { type: 'button', value: 'ok', onclick: () => { $('#dlg').close(); onPick(e); } }, e.name, h('span', { text: `${e.muscle} · ${e.equipment}` }))),
+    list.replaceChildren(...items.map(e => h('button', { type: 'button', value: 'ok', onclick: () => { $('#dlg').close(); onPick(e); } }, exThumb(e), h('span', { class: 'nm' }, e.name, h('small', { text: `${e.muscle} · ${e.equipment}` })))),
       q && !items.some(e => e.name.toLowerCase() === ql) ? h('button', { type: 'button', onclick: () => { const e = save('exercise', { id: 'x-' + uid(), name: q.trim(), muscle: grp === 'All' ? 'Other' : grp, equipment: '', custom: true }); $('#dlg').close(); onPick(e); } }, `+ Add “${q.trim()}” as a new exercise`, h('span', { text: 'custom' })) : null);
   };
   const search = h('input', { type: 'search', placeholder: 'Search or type a new exercise', 'aria-label': 'Search exercises', oninput: e => { q = e.target.value; draw(); } });
@@ -342,10 +378,10 @@ function exerciseBlock(w, e, ei, persist, redraw) {
     grid.append(h('span', { class: 'n', text: si + 1 }), wi, ri, btn);
   });
   return h('div', { class: 'card exblock' },
-    h('div', { class: 'exhead' }, h('h3', { text: ex.name }),
+    h('div', { class: 'exhead' }, h('button', { class: 'thumbbtn', 'aria-label': `How to do ${ex.name}`, onclick: () => showExercise(ex.id) }, exThumb(ex)), h('h3', { text: ex.name, onclick: () => showExercise(ex.id), style: 'cursor:pointer' }),
       h('button', { class: 'b ghost sm', 'aria-label': 'Move up', disabled: !ei, onclick: () => { [w.entries[ei - 1], w.entries[ei]] = [w.entries[ei], w.entries[ei - 1]]; persist(); redraw(); } }, '↑'),
       h('button', { class: 'b danger sm', 'aria-label': 'Remove exercise', onclick: () => confirmBox(`Remove ${ex.name} from this workout?`, 'Remove', () => { w.entries.splice(ei, 1); persist(); redraw(); }) }, '✕')),
-    h('p', { class: 'prev', text: [e.target ? `Plan: ${e.target}` : '', last ? `Last (${fmtDate(last.date, { day: 'numeric', month: 'short' })}): ${last.sets.map(s => `${s.w}×${s.r}`).join(', ')}` : 'First time logging this'].filter(Boolean).join(' · ') }),
+    h('p', { class: 'prev', text: [e.target ? `Plan: ${e.target}` : '', last ? `Last (${fmtDate(last.date, { day: 'numeric', month: 'short' })}): ${last.sets.map(s => s.w ? `${s.w}×${s.r}` : `${s.r} reps`).join(', ')}` : 'First time logging this'].filter(Boolean).join(' · ') }),
     grid,
     h('div', { class: 'row', style: 'margin-top:8px' },
       h('button', { class: 'b ghost sm', onclick: () => { const l = e.sets.at(-1) || {}; e.sets.push({ w: l.w || '', r: l.r || '', done: false }); persist(); redraw(); } }, '+ Set'),
@@ -365,6 +401,12 @@ function finish(w) {
 }
 
 // ----- Plan -----
+const target = i => `${i.sets}×${i.reps}${i.weight ? ' @ ' + i.weight : ''}`;
+function planRow(i) {
+  const ex = exById(i.exId);
+  return h('button', { type: 'button', class: 'ex', onclick: () => showExercise(i.exId), 'aria-label': `${ex.name}, ${target(i)}. Show how it is done` },
+    exThumb(ex), h('span', { class: 'nm' }, h('b', { text: ex.name }), i.note ? h('small', { text: i.note }) : null), h('span', { class: 'tg', text: target(i) }));
+}
 V.plan = () => {
   const plans = all('plan'), cur = activePlan();
   const box = h('div', {});
@@ -378,13 +420,15 @@ V.plan = () => {
   box.append(h('div', { class: 'row', style: 'margin-bottom:6px' }, h('div', { style: 'flex:1' }, h('h2', { text: cur.name }), h('p', { class: 'muted small', style: 'margin:0', text: `${cur.days.length} days · ${cur.days.reduce((a, d) => a + d.items.length, 0)} exercises · ${cur.days.reduce((a, d) => a + d.items.reduce((b, i) => b + num(i.sets), 0), 0)} sets per cycle${cur.id === settings().activePlan ? ' · active' : ''}` })),
     h('button', { class: 'b ghost sm', onclick: () => { S.plan = cur.id; location.hash = 'planedit'; } }, 'Edit')));
   if (cur.notes) box.append(h('p', { class: 'muted small', text: cur.notes }));
+  if (cur.image) box.append(h('button', { class: 'card planimg', onclick: () => dialog(cur.name, h('img', { src: cur.image, alt: `Original plan: ${cur.name}`, style: 'width:100%;border-radius:12px' })) }, h('img', { src: cur.image, alt: '' }), h('span', {}, h('strong', { text: 'Original plan' }), h('small', { text: 'Tap to view the full image' }))));
   // muscle balance across the cycle
   const sets = {}; cur.days.forEach(d => d.items.forEach(i => { const m = exById(i.exId).muscle; sets[m] = (sets[m] || 0) + num(i.sets); }));
   const maxS = Math.max(1, ...Object.values(sets));
   const nd = nextDay(cur);
   box.append(h('div', { class: 'week', style: 'margin:12px 0' }, cur.days.map(d => h('div', { class: 'card day' },
     h('div', { class: 'row' }, h('h3', { text: d.name, style: 'flex:1;margin:0' }), d.id === nd?.id ? h('span', { class: 'pr', text: 'NEXT' }) : null),
-    ...d.items.map(i => h('div', { class: 'ex' }, h('b', { text: exById(i.exId).name }), h('span', { text: `${i.sets}×${i.reps}${i.weight ? ' @ ' + i.weight : ''}` }))),
+    d.note ? h('p', { class: 'small muted', style: 'margin:2px 0 4px', text: d.note }) : null,
+    ...d.items.map(i => planRow(i)),
     d.items.length ? null : h('p', { class: 'muted small', text: 'Rest or empty day' }),
     h('button', { class: 'b ghost sm', style: 'margin-top:10px', onclick: () => startWorkout(cur, d) }, 'Start this day')))));
   box.append(h('div', { class: 'card' }, h('h3', { text: 'Weekly sets by muscle' }),
@@ -406,18 +450,25 @@ V.planedit = () => {
   const box = h('div', {});
   const draw = () => box.replaceChildren(
     h('div', { class: 'card' }, h('label', { class: 'f' }, 'Plan name', h('input', { value: p.name, oninput: e => { p.name = e.target.value; persist(); } })),
-      h('label', { class: 'f', style: 'margin:0' }, 'Notes (goal, progression rule)', h('textarea', { value: p.notes || '', placeholder: 'e.g. Add 2.5 kg when all sets reach the top of the rep range', oninput: e => { p.notes = e.target.value; persist(); } }))),
+      h('label', { class: 'f' }, 'Notes (goal, progression rule)', h('textarea', { value: p.notes || '', placeholder: 'e.g. Add 2.5 kg when all sets reach the top of the rep range', oninput: e => { p.notes = e.target.value; persist(); } })),
+      h('div', { class: 'row' }, p.image ? h('img', { src: p.image, alt: 'Plan image', style: 'width:56px;height:72px;object-fit:cover;border-radius:8px' }) : null,
+        h('span', { class: 'small muted', style: 'flex:1', text: p.image ? 'Reference image attached' : 'Attach a screenshot or photo of the plan for reference' }),
+        h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'pimg', onchange: async e => { const f = e.target.files[0]; if (!f) return; const img = await createImageBitmap(f); const sc = Math.min(1, 1200 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); p.image = c.toDataURL('image/jpeg', .8); persist(); draw(); } }),
+        h('button', { class: 'b ghost sm', onclick: () => $('#pimg').click() }, p.image ? 'Replace' : 'Attach image'),
+        p.image ? h('button', { class: 'b danger sm', onclick: () => { delete p.image; persist(); draw(); } }, 'Remove') : null)),
     ...p.days.map((d, di) => h('div', { class: 'card day' },
       h('div', { class: 'row', style: 'margin-bottom:8px' }, h('input', { value: d.name, 'aria-label': 'Day name', style: 'flex:1;font-weight:700', oninput: e => { d.name = e.target.value; persist(); } }),
         h('button', { class: 'b ghost sm', 'aria-label': 'Move day up', disabled: !di, onclick: () => { [p.days[di - 1], p.days[di]] = [p.days[di], p.days[di - 1]]; persist(); draw(); } }, '↑'),
         h('button', { class: 'b danger sm', 'aria-label': 'Delete day', onclick: () => confirmBox(`Delete ${d.name}?`, 'Delete', () => { p.days.splice(di, 1); persist(); draw(); }) }, '✕')),
+      h('input', { value: d.note || '', placeholder: 'Day note (e.g. fasted until sunset)', 'aria-label': 'Day note', style: 'font-size:14px;margin-bottom:4px', oninput: e => { d.note = e.target.value; persist(); } }),
       ...d.items.map((it, ii) => h('div', { style: 'border-top:1px solid var(--line);padding:10px 0' },
-        h('div', { class: 'row' }, h('strong', { text: exById(it.exId).name, style: 'flex:1' }),
+        h('div', { class: 'row' }, exThumb(exById(it.exId)), h('strong', { text: exById(it.exId).name, style: 'flex:1', role: 'button', tabindex: 0, onclick: () => showExercise(it.exId) }),
           h('button', { class: 'b ghost sm', 'aria-label': 'Move up', disabled: !ii, onclick: () => { [d.items[ii - 1], d.items[ii]] = [d.items[ii], d.items[ii - 1]]; persist(); draw(); } }, '↑'),
           h('button', { class: 'b danger sm', 'aria-label': 'Remove', onclick: () => { d.items.splice(ii, 1); persist(); draw(); } }, '✕')),
         h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px' },
           ...[['sets', 'Sets', 'numeric'], ['reps', 'Reps', 'text'], ['weight', `Weight`, 'decimal'], ['rest', 'Rest s', 'numeric']].map(([k, l, im]) =>
-            h('label', { class: 'f', style: 'margin:0' }, l, h('input', { value: it[k] ?? '', inputmode: im, oninput: e => { it[k] = e.target.value; persist(); } })))))),
+            h('label', { class: 'f', style: 'margin:0' }, l, h('input', { value: it[k] ?? '', inputmode: im, oninput: e => { it[k] = e.target.value; persist(); } })))),
+        h('input', { value: it.note || '', placeholder: 'Note (e.g. light, or push-ups)', 'aria-label': 'Exercise note', style: 'margin-top:6px;font-size:14px', oninput: e => { it.note = e.target.value; persist(); } }))),
       h('button', { class: 'b ghost sm', style: 'margin-top:8px', onclick: () => pickExercise(ex => { d.items.push({ exId: ex.id, sets: 3, reps: '8-12', weight: '', rest: 90 }); persist(); draw(); }) }, '+ Exercise'))),
     h('div', { class: 'row', style: 'margin-bottom:20px' },
       h('button', { class: 'b ghost', onclick: () => { p.days.push({ id: uid(), name: `Day ${p.days.length + 1}`, items: [] }); persist(); draw(); } }, '+ Add day'),
@@ -461,7 +512,7 @@ V.history = () => {
     const sel = h('select', { 'aria-label': 'Exercise', onchange: e => { S.exSel = e.target.value; route(); } }, used.map(id => h('option', { value: id, selected: id === S.exSel, text: exById(id).name })));
     const best = hs.reduce((a, x) => x.e1 > a.e1 ? x : a, hs[0]), heaviest = hs.reduce((a, x) => x.top > a.top ? x : a, hs[0]);
     const pts = k => hs.map(x => ({ x: parseYmd(x.date).getTime(), y: x[k], label: fmtDate(x.date, { day: 'numeric', month: 'short' }) }));
-    box.append(sel,
+    box.append(h('div', { class: 'row' }, h('button', { class: 'thumbbtn', 'aria-label': `How to do ${ex.name}`, onclick: () => showExercise(ex.id) }, exThumb(ex)), h('div', { style: 'flex:1' }, sel)),
       h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('strong', { text: fmtW(best.e1) }), h('span', { text: 'best est. 1RM' })),
         h('div', { class: 'kpi' }, h('strong', { text: fmtW(heaviest.top) }), h('span', { text: 'heaviest set' })), h('div', { class: 'kpi' }, h('strong', { text: hs.length }), h('span', { text: 'sessions' }))),
       h('div', { class: 'card' }, h('h3', { text: `${ex.name}: estimated 1RM` }), lineChart(pts('e1'))),
@@ -620,9 +671,36 @@ V.coach = () => {
 };
 function planPreview(p) {
   return h('div', { style: 'margin-top:10px;white-space:normal' }, h('div', { class: 'week' }, p.days.map(d => h('div', { class: 'card day', style: 'margin:0' }, h('h3', { text: d.name }),
-    ...d.items.map(i => h('div', { class: 'ex' }, h('b', { text: exById(i.exId).name }), h('span', { text: `${i.sets}×${i.reps}${i.weight ? ' @ ' + i.weight : ''}` })))))),
+    ...d.items.map(i => planRow(i))))),
     h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'b gold sm', onclick: e => { const saved = save('plan', JSON.parse(JSON.stringify(p))); setSettings({ activePlan: saved.id }); e.target.disabled = true; e.target.textContent = 'Saved as active plan'; toast('Plan saved'); } }, 'Use this plan'),
       h('button', { class: 'b ghost sm', onclick: e => { save('plan', JSON.parse(JSON.stringify(p))); e.target.disabled = true; e.target.textContent = 'Saved'; } }, 'Save without activating')));
+}
+
+// ---------- your plan: 7-day chest, arms and V-taper (added once) ----------
+const VT_ID = 'plan-vtaper-7d';
+const VT = { id: VT_ID, name: '7-Day Chest, Arms & V-Taper', image: 'plans/vtaper-7day.jpg',
+  notes: 'Hypertrophy, upper-body width and posture. Adapted for football and fasting: days 1 and 4 are trained fasted until sunset, days 3 and 7 are football match days with light accessory work.',
+  days: [
+    { id: 'vt-d1', name: 'Day 1 · Chest & Biceps', note: 'Fasted until sunset', items: [['incline-db', 4, '8-12'], ['chest-fly', 3, '12-15'], ['bb-curl', 4, '8-12'], ['cable-hammer', 3, '12-15']] },
+    { id: 'vt-d2', name: 'Day 2 · Lats, Dorsal & Triceps', note: '', items: [['wide-pulldown', 4, '10-12'], ['cable-row', 3, '10-12'], ['incline-db-curl', 3, '10-12'], ['oh-ext', 3, '10-12']] },
+    { id: 'vt-d3', name: 'Day 3 · Football + Light Pump', note: 'Match day', items: [['chest-fly', 2, '15', 'Light'], ['straight-arm', 2, '15'], ['db-curl', 2, '15', 'Light'], ['football', 1, '120-180', '2 to 3 hours']] },
+    { id: 'vt-d4', name: 'Day 4 · Chest & Arms', note: 'Fasted until sunset', items: [['bench', '3-4', '8-12', 'Flat press'], ['incline-cable-fly', 3, '12-15'], ['preacher', 3, '10-12'], ['pushdown', 3, '12-15']] },
+    { id: 'vt-d5', name: 'Day 5 · V-Taper & Bicep Focus', note: '', items: [['single-pulldown', 3, '12'], ['chest-row', '3-4', '10-12'], ['concentration', 3, '12-15'], ['face-pull', 3, '15']] },
+    { id: 'vt-d6', name: 'Day 6 · Chest Finisher & Arm Thickness', note: '', items: [['incline-machine', 3, '10-12'], ['dips', 3, '10-12', 'Or push-ups'], ['hammer-curl', 3, '12-15'], ['pushdown', '2-3', '12-15', 'Tricep pressdown']] },
+    { id: 'vt-d7', name: 'Day 7 · Football + Light Posture', note: 'Match day', items: [['band-pull', 3, '15'], ['thoracic', 1, '5-10 min'], ['football', 1, '120-180', '2 to 3 hours']] }
+  ].map(d => ({ ...d, items: d.items.map(([exId, sets, reps, note]) => ({ exId, sets, reps, weight: '', rest: exId === 'football' || exId === 'thoracic' ? 0 : 90, note: note || '' })) }))
+};
+function loggedFromPlan(id, date, day) {
+  return { id, date, startedAt: `${date}T19:00:00`, endedAt: `${date}T20:15:00`, planId: VT_ID, dayId: day.id, title: day.name,
+    notes: 'Logged afterwards from the plan. Weights were not recorded: open this workout, tap Edit, and fill in what you lifted.',
+    entries: day.items.map(it => ({ exId: it.exId, target: `${it.sets}×${it.reps}`, sets: Array.from({ length: Math.max(1, Math.floor(num(it.sets))) }, () => ({ w: '', r: String(it.reps).split(/[-–]/)[0], done: true })) })) };
+}
+function ensureUserPlan() {
+  if (S.rec.has(VT_ID)) return;            // already added (or deliberately deleted)
+  save('plan', JSON.parse(JSON.stringify(VT)));
+  setSettings({ activePlan: VT_ID });
+  if (!S.rec.has('w-vt-20261217')) save('workout', loggedFromPlan('w-vt-20261217', '2026-12-17', VT.days[0]));
+  if (!S.rec.has('w-vt-20261218')) save('workout', loggedFromPlan('w-vt-20261218', '2026-12-18', VT.days[1]));
 }
 
 // ---------- sample data (for exploring) ----------
@@ -663,7 +741,9 @@ async function boot() {
   addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
   route();
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-  try { const r = await fetch('api/me', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) { S.api = true; syncLabel('Synced', true); sync(); } } catch {}
+  try { const r = await fetch('api/me', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) { S.api = true; syncLabel('Synced', true); } } catch {}
+  // add your plan once: online only after the first successful sync, so a plan you deleted is not brought back
+  if (S.api) { await sync(); if (S.synced) { ensureUserPlan(); route(); } } else { ensureUserPlan(); route(); }
   addEventListener('online', () => S.api && sync());
   setInterval(() => S.api && sync(), 60000);
 }

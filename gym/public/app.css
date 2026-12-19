@@ -101,3 +101,21 @@ dialog::backdrop{background:rgb(5 15 15 / .55)}
 .pick button span{color:var(--muted);font-size:13px}
 .empty{text-align:center;padding:28px 16px;color:var(--muted)}
 .sample{font-size:12px;color:var(--muted);margin:-4px 0 10px}
+/* exercise pictures */
+.thumb{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid var(--line)}
+.thumb.ico{display:grid;place-items:center;color:var(--link);background:var(--soft);font-weight:700}
+.thumb.ico svg,.demo.ico svg{width:70%;height:70%}
+.thumbbtn{padding:0;border:0;background:none;border-radius:10px;cursor:pointer}
+.demo{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.demo.ico{display:grid;place-items:center;color:var(--link);background:var(--soft);font-size:48px;font-weight:700}
+.demo2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.demo2 img{width:100%;border-radius:10px;background:#fff}
+.how{padding-left:20px;margin:10px 0}.how li{margin:6px 0;font-size:15px}
+.ex{width:100%;background:none;border:0;border-bottom:1px dashed var(--line);font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+.ex .nm{flex:1;display:flex;flex-direction:column}.ex .nm small{color:var(--muted);font-size:12px}
+.ex .tg{color:var(--muted);white-space:nowrap;font-size:13px}
+.pick button{align-items:center;gap:10px;justify-content:flex-start}
+.pick .nm{flex:1;display:flex;flex-direction:column}.pick .nm small{color:var(--muted);font-size:13px}
+.planimg{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.planimg img{width:64px;height:84px;object-fit:cover;border-radius:8px}
+.planimg span{display:flex;flex-direction:column}.planimg small{color:var(--muted)}
+.ex .nm{color:var(--ink);white-space:normal}
